@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Secure Messenger</title>
+<style>
+body{
+    background:#0f1320;
+    font-family: Arial, sans-serif;
+    color:white;
+    padding:20px;
+}
+.container{
+    max-width:600px;
+    margin:auto;
+    background:#1a2238;
+    padding:20px;
+    border-radius:10px;
+}
+input,button,textarea{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+    border-radius:6px;
+    border:none;
+    font-size:15px;
+}
+button{
+    background:#4f8ef7;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+#chatBox{
+    width:100%;
+    height:250px;
+    background:#101520;
+    padding:10px;
+    overflow-y:auto;
+    border-radius:6px;
+    margin-bottom:10px;
+}
+.msg{
+    background:#222c45;
+    padding:8px;
+    border-radius:6px;
+    margin-bottom:6px;
+}
+.user{
+    font-weight:bold;
+    color:#4f8ef7;
+}
+.time{
+    font-size:11px;
+    color:#bbb;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Secure Multi-User Messenger</h2>
+
+    <!-- LOGIN BOX -->
+    <div id="loginBox">
+        <input id="user" placeholder="Username">
+        <input id="pass" type="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p id="loginMsg" style="color:red;"></p>
+    </div>
+
+    <!-- CHAT BOX -->
+    <div id="chatArea" style="display:none;">
+        <p>Logged in as <b id="loggedUser"></b></p>
+        <div id="chatBox"></div>
+        <textarea id="message" placeholder="Type message..."></textarea>
+        <button onclick="sendMsg()">Send</button>
+        <button style="background:#e74c3c" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<script>
+// --------------------------------------
+//  ADD USERS HERE (MULTI USER)
+// --------------------------------------
+const allowedUsers = [
+    { username:"galaxy24", password:"rahm5356" },
+    { username:"galaxy24", password:"rahm5354" },
+    { username:"galaxy24", password:"rahm5353" },
+    { username:"galaxy24", password:"rahm5355" }
+];
+
+// Storage keys
+const MSG_KEY = "multiUserMessages";
+const USER_KEY = "currentUser";
+
+// Load messages
+function getMessages(){
+    return JSON.parse(localStorage.getItem(MSG_KEY) || "[]");
+}
+
+// Save messages
+function saveMessages(list){
+    localStorage.setItem(MSG_KEY, JSON.stringify(list));
+}
+
+// Render messages
+function showMessages(){
+    const box = document.getElementById("chatBox");
+    box.innerHTML = "";
+    const msgs = getMessages();
+
+    msgs.forEach(m=>{
+        box.innerHTML += `
+            <div class="msg">
+                <span class="user">${m.user}</span>:
+                ${m.text}
+                <div class="time">${m.time}</div>
+            </div>`;
+    });
+
+    box.scrollTop = box.scrollHeight;
+}
+
+// Login function
+function login(){
+    let u = document.getElementById("user").value;
+    let p = document.getElementById("pass").value;
+
+    let ok = allowedUsers.find(x => x.username===u && x.password===p);
+
+    if(!ok){
+        document.getElementById("loginMsg").innerText="Invalid username or password!";
+        return;
+    }
+
+    localStorage.setItem(USER_KEY, u);
+
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("chatArea").style.display="block";
+    document.getElementById("loggedUser").innerText = u;
+
+    showMessages();
+}
+
+// Send message
+function sendMsg(){
+    let text = document.getElementById("message").value.trim();
+    if(text==="") return;
+
+    let user = localStorage.getItem(USER_KEY);
+    let msgs = getMessages();
+
+    msgs.push({
+        user: user,
+        text: text,
+        time: new Date().toLocaleString()
+    });
+
+    saveMessages(msgs);
+    document.getElementById("message").value="";
+    showMessages();
+}
+
+// Logout
+function logout(){
+    localStorage.removeItem(USER_KEY);
+    location.reload();
+}
+
+// Auto login if already logged in
+window.onload = ()=>{
+    const u = localStorage.getItem(USER_KEY);
+    if(u){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("chatArea").style.display="block";
+        document.getElementById("loggedUser").innerText = u;
+        showMessages();
+    }
+};
+</script>
+
+</body>
+</html>
